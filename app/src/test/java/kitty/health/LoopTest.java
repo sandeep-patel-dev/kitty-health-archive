@@ -51,4 +51,22 @@ public class LoopTest {
         Book.write(db,"restore",del.put("key","undo_del"),"local");
         assertEquals(1,Book.rows(db).size());
     }
+
+    @Test public void editAndClosePeriod()throws Exception{
+        JSONObject db=Book.empty();
+        Rpc w=new Rpc(action->action.apply(db),true);
+        JSONObject input=BookTest.entry("2002-01-01");
+        JSONObject receipt=w.execute(2,input);
+        JSONObject edit=new JSONObject(input.toString());
+        edit.remove("type");
+        edit.put("id",receipt.getString("id")).put("version",1).put("key","changed_1").put("note","synthetic");
+        assertEquals(2,w.execute(3,edit).getInt("version"));
+        assertThrows(IllegalArgumentException.class,()->w.execute(3,edit.put("key","changed_2")));
+        JSONObject close=new JSONObject().put("key","finish_02").put("version",2)
+            .put("id",receipt.getString("id")).put("end","2002-01-04");
+        assertEquals(3,w.execute(4,close).getInt("version"));
+        assertEquals(3,w.execute(1,new JSONObject()).getJSONArray("durationDays").getInt(0));
+        assertThrows(IllegalArgumentException.class,()->w.execute(2,BookTest.entry("2002-01-10").put("bad","unknown")));
+        Book.check(db);
+    }
 }

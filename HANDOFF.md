@@ -10,3 +10,5 @@ B · Keystore AES-GCM 整档加密、版本与幂等事务、经期校验统计�
 C · 增加伤病、用药、饮食、日常字段与跨模块时间轴查询。4 项 JVM 测试通过。界面待 F。
 
 B–C · 已接通公开 main，改用 KeyProperties 常量修正 Lint WrongConstant。本地 Gradle 8.9 测试、lintDebug、assembleDebug 均通过，远端待查。
+
+D · 本机 MCP 六项工具、读写隔离、回收站和 TCP 验证。6 项测试与 lint、APK 构建通过，待接入 Android 服务。

@@ -12,11 +12,11 @@ final class Book {
     static final String[] LABELS={"经期","每日经况","伤病康复","用药补剂","饮食反应","日常健康"};
     static final String[] SOURCES={"self","doctor","exam","device","ai"};
     static final String[] FLOWS={"无","点滴","少量","中量","大量"};
-    static final String[] FIELDS={"end:结束日期","flow:出血量 color:颜色 clots:血块 pain:痛感 symptoms:伴随症状 product:用品 usage:用量与更换时间",
+    static final String[] FIELDS={"end:结束日期","flow:出血量 color:颜色 clots:血块 pain:痛感 symptoms:伴随症状 product:用品 usage:用量与更换时间 saturation:浸润程度 location:疼痛位置",
         "name:事件名或关联编号 symptoms:症状变化 pain:痛感 exam:检查结果 advice:医生建议 limits:活动限制 follow:复查计划",
         "name:名称 dose:剂量 unit:单位 frequency:频率 start:开始日期 stop:停止日期 effect:主观反应 adverse:不良反应",
         "food:食物 reaction:身体反应 symptoms:症状",
-        "sleep:睡眠时长(h) weight:体重(kg) temperature:体温(℃) pulse:心率(bpm) pressure:血压(mmHg) mood:精神状态 symptoms:症状 extra:其他指标"};
+        "sleep:睡眠时长(h) weight:体重(kg) temperature:体温(℃) pulse:心率(bpm) pressure:血压(mmHg) mood:精神状态 symptoms:症状 category:自定义分类 extra:其他指标"};
     static JSONObject empty() throws Exception {
         return new JSONObject().put("schema",1).put("events",new JSONArray()).put("audit",new JSONArray()).put("keys",new JSONObject());
     }
@@ -76,7 +76,8 @@ final class Book {
             !(r.optString("note")+" "+r.optJSONObject("data")).toLowerCase(Locale.ROOT).contains(q.toLowerCase(Locale.ROOT)));
         return rows;
     }
-    static List<JSONObject> rows(JSONObject db)throws Exception{
+    static List<JSONObject> rows(JSONObject db)throws Exception{return rows(db,false);}
+    static List<JSONObject> rows(JSONObject db,boolean trash)throws Exception{
         Map<String,JSONObject> latest=new HashMap<>();
         JSONArray a=db.getJSONArray("events");
         for(int i=0;i<a.length();i++){
@@ -84,7 +85,7 @@ final class Book {
             latest.put(r.getString("id"),r);
         }
         List<JSONObject> rows=new ArrayList<>(latest.values());
-        rows.removeIf(r->r.optBoolean("deleted"));
+        rows.removeIf(r->r.optBoolean("deleted")!=trash);
         rows.sort(Comparator.<JSONObject,Instant>comparing(r->Instant.parse(r.optString("time"))).reversed().thenComparing(r->r.optString("id")));
         return rows;
     }
@@ -114,6 +115,7 @@ final class Book {
         return Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-256").digest(value.getBytes(UTF_8)));
     }
     static JSONObject write(JSONObject db,String op,JSONObject arg,String writer)throws Exception{
+        require(Arrays.asList("add","update","end","delete","restore").contains(op),"未知操作");
         String key=arg.getString("key");
         require(key.matches("[a-zA-Z0-9_-]{8,80}"),"需要 8–80 位幂等键");
         JSONObject keys=db.getJSONObject("keys");
@@ -130,7 +132,7 @@ final class Book {
             r.put("id",UUID.randomUUID().toString()).put("created",now).put("type",arg.getString("type"));
         }else{
             JSONObject old=null;
-            for(JSONObject item:rows(db))if(item.getString("id").equals(arg.getString("id")))old=item;
+            for(JSONObject item:rows(db,op.equals("restore")))if(item.getString("id").equals(arg.getString("id")))old=item;
             require(old!=null,"记录不存在");
             require(old.getInt("version")==arg.getInt("version"),"版本冲突，请刷新");
             r=new JSONObject(old.toString());version=old.getInt("version")+1;

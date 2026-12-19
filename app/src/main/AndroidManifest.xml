@@ -1,5 +1,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
- <application android:label="小猫健康档案" android:allowBackup="false" android:fullBackupContent="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+ <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+ <application android:icon="@drawable/mark" android:label="小猫健康档案" android:allowBackup="false" android:fullBackupContent="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+  <service android:name=".Bridge" android:exported="false" android:foregroundServiceType="specialUse">
+   <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started local-only MCP socket for a paired on-device client, with manual stop"/>
+  </service>
+  <service android:name=".Light" android:label="小猫档案 · 状态灯" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+    <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
+    <meta-data android:name="android.accessibilityservice" android:resource="@xml/light"/>
+  </service>
   <activity android:name=".Main" android:exported="true" android:windowSoftInputMode="adjustResize">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>

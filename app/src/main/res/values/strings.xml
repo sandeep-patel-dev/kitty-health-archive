@@ -1,0 +1,3 @@
+<resources>
+ <string name="light_info">屏幕边缘显示本机档案服务的连接状态灯。仅在服务监听时显示，可在档案中关闭。不读取界面、不订阅事件、不执行手势。关闭无障碍后仍可使用前台通知。</string>
+</resources>

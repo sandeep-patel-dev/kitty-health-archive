@@ -3,7 +3,7 @@
  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
- <application android:icon="@drawable/mark" android:label="小猫健康档案" android:allowBackup="false" android:fullBackupContent="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+ <application android:networkSecurityConfig="@xml/network" android:icon="@drawable/mark" android:label="小猫健康档案" android:allowBackup="false" android:fullBackupContent="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
   <service android:name=".Bridge" android:exported="false" android:foregroundServiceType="specialUse">
    <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started local-only MCP socket for a paired on-device client, with manual stop"/>
   </service>

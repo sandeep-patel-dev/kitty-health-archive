@@ -7,14 +7,14 @@ import android.view.accessibility.AccessibilityEvent;
 import android.content.SharedPreferences;
 
 public final class Light extends AccessibilityService {
-    private static Light current;
+    private static java.lang.ref.WeakReference<Light> current=new java.lang.ref.WeakReference<>(null);
     private View dot;
-    static boolean connected(){return current!=null;}
-    static void refresh(){if(current!=null)current.drawDot();}
-    public void onServiceConnected(){current=this;drawDot();}
+    static boolean connected(){return current.get()!=null;}
+    static void refresh(){Light l=current.get();if(l!=null)l.drawDot();}
+    public void onServiceConnected(){current=new java.lang.ref.WeakReference<>(this);drawDot();}
     public void onAccessibilityEvent(AccessibilityEvent ignored){}
     public void onInterrupt(){}
-    public void onDestroy(){remove();current=null;super.onDestroy();}
+    public void onDestroy(){remove();current.clear();super.onDestroy();}
     private void remove(){
         if(dot!=null){
             try{getSystemService(WindowManager.class).removeViewImmediate(dot);}
